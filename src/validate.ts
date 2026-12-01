@@ -24,3 +24,12 @@ export function validateEntry(text: unknown): string {
   if (!/[.!?]$/.test(text)) throw new Error('Entry must end with sentence punctuation.');
   return text;
 }
+
+export function measureEntry(text: string): { chars: number; bytes: number; words: number } {
+  const entry = validateEntry(text);
+  return {
+    chars: [...entry].length,
+    bytes: Buffer.byteLength(entry, 'utf8'),
+    words: countWords(entry),
+  };
+}

@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { ENTRY } from '../src/entry.ts';
 import { countWords, validateEntry } from '../src/validate.ts';
+import { measureEntry } from '../src/validate.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -49,6 +50,11 @@ test('validator rejects bad entries', () => {
 test('validator accepts boundary-sized entries', () => {
   assert.doesNotThrow(() => validateEntry(`${'a'.repeat(179)}.`));
   assert.doesNotThrow(() => validateEntry(`${Array.from({ length: 25 }, () => 'word').join(' ')}.`));
+});
+
+test('measureEntry reports exact validated entry metrics', () => {
+  assert.deepEqual(measureEntry(ENTRY), { chars: 68, bytes: 68, words: 11 });
+  assert.throws(() => measureEntry('No ending punctuation'));
 });
 
 test('main.ts writes exact, deterministic bytes', () => {
